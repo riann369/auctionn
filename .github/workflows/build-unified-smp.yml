@@ -51,3 +51,5 @@ jobs:
           retention-days: 14
 
 # Rebuild after Clans facade adapter updates.
+
+# Trigger build after decompiler type fixes.
