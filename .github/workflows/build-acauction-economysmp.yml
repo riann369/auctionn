@@ -23,7 +23,7 @@ jobs:
         run: |
           mkdir -p target/patch-resources
           cp 'acauction-1.1.1 (1).jar' target/acauction-economysmp.jar
-          jar uf target/acauction-economysmp.jar -C patches/acauction/target/classes dev/acauction/currency/CurrencyManager.class
+          (cd patches/acauction/target/classes && zip -q -u ../../../../target/acauction-economysmp.jar dev/acauction/currency/CurrencyManager.class)
           python3 - <<'PY'
           from pathlib import Path
           import re
@@ -35,7 +35,7 @@ jobs:
           descriptor = re.sub(r'(?m)^  money:\n(?:^    .*\n){2}', '', descriptor)
           Path('target/patch-resources/plugin.yml').write_text(descriptor, encoding='utf-8')
           PY
-          jar uf target/acauction-economysmp.jar -C target/patch-resources plugin.yml
+          (cd target/patch-resources && zip -q -u ../acauction-economysmp.jar plugin.yml)
           echo '===== Patched plugin descriptor ====='
           unzip -p target/acauction-economysmp.jar plugin.yml
           echo '===== Patched currency adapter references ====='
