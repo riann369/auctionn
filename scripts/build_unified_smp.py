@@ -25,6 +25,7 @@ main = main.replace("    private Connection db;", "    private Connection db;\n 
 main = main.replace("@Override public void onEnable() {", """@Override public void onEnable() {
         migrateLegacyEconomyFiles();
         enableEconomy();
+        if (!isEnabled()) return;
         try {
             clansModule = new ru.clans.ClansPlugin(this);
             clansModule.onEnable();
