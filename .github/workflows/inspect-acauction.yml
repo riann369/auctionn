@@ -23,11 +23,11 @@ jobs:
       - name: Print plugin metadata and economy implementation
         run: |
           echo '===== plugin.yml ====='
-          sed -n '1,240p' /tmp/acauction-src/plugin.yml
+          unzip -p 'acauction-1.1.1 (1).jar' plugin.yml
           echo '===== config.yml ====='
-          sed -n '1,260p' /tmp/acauction-src/config.yml
+          unzip -p 'acauction-1.1.1 (1).jar' config.yml
           echo '===== CurrencyManager.java ====='
-          sed -n '1,300p' /tmp/acauction-src/dev/acauction/currency/CurrencyManager.java
+          sed -n '1,320p' /tmp/acauction-src/dev/acauction/currency/CurrencyManager.java
           echo '===== MoneyCommand.java ====='
           sed -n '1,260p' /tmp/acauction-src/dev/acauction/command/MoneyCommand.java
           echo '===== economy references in AuctionService ====='
