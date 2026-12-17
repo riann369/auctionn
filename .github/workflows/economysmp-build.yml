@@ -1,0 +1,28 @@
+name: EconomySMP build
+on:
+  push:
+    paths:
+      - 'EconomySMP/**'
+      - '.github/workflows/economysmp-build.yml'
+  pull_request:
+    paths:
+      - 'EconomySMP/**'
+      - '.github/workflows/economysmp-build.yml'
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Build EconomySMP
+        working-directory: EconomySMP
+        run: mvn --batch-mode clean verify
+      - name: Upload plugin jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: EconomySMP
+          path: EconomySMP/target/economysmp-1.0.0.jar
