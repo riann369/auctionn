@@ -49,3 +49,5 @@ jobs:
           path: SMP/target/smp-1.0.0.jar
           if-no-files-found: error
           retention-days: 14
+
+# Rebuild after Clans facade adapter updates.
