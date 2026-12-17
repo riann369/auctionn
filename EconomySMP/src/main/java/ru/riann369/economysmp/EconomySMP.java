@@ -42,6 +42,7 @@ public final class EconomySMP extends JavaPlugin implements Listener {
     private final Map<String, Long> blockRewardCooldown = new ConcurrentHashMap<>();
     private final Map<UUID, Long> killCooldown = new ConcurrentHashMap<>();
     private final Map<UUID, UUID> lastKnown = new ConcurrentHashMap<>();
+    private final Map<UUID, PendingSale> pendingSales = new ConcurrentHashMap<>();
     private final Map<UUID, String> playerNames = new ConcurrentHashMap<>();
 
     @Override public void onEnable() {
@@ -294,6 +295,13 @@ public final class EconomySMP extends JavaPlugin implements Listener {
         double price=items.getDouble(key);int requested=e.isShiftClick()?Integer.MAX_VALUE:(e.isRightClick()?16:1);
         int owned=0;for(ItemStack stack:p.getInventory().getStorageContents())if(stack!=null&&stack.getType()==clicked.getType())owned+=stack.getAmount();
         int count=Math.min(owned,requested);if(count<=0){msg(p,"У тебя нет этого ресурса.");return;}
+        long now=System.currentTimeMillis(); PendingSale pending=pendingSales.get(p.getUniqueId());
+        if(pending==null || pending.material()!=clicked.getType() || pending.amount()!=count || now-pending.createdAt()>10000L) {
+            pendingSales.put(p.getUniqueId(),new PendingSale(clicked.getType(),count,now));
+            msg(p,"Подтверди продажу: нажми на этот предмет ещё раз в течение 10 секунд. Количество: "+count+".");
+            return;
+        }
+        pendingSales.remove(p.getUniqueId());
         removeItems(p,clicked.getType(),count);
         double total=price*count;
         if(!depositCash(p,total,"Resource vendor: "+holder.type+" x"+count)){p.getInventory().addItem(new ItemStack(clicked.getType(),count));msg(p,"Продажа не прошла, предметы возвращены.");return;}
@@ -339,6 +347,7 @@ public final class EconomySMP extends JavaPlugin implements Listener {
         String path="anti-abuse.mob.rewards."+victim.getType().name();
         if(getConfig().getBoolean("anti-abuse.mob.enabled",true)&&getConfig().getDouble(path,0)>0)depositCash(killer,getConfig().getDouble(path),"Mob kill: "+victim.getType().name());
     }
+    private record PendingSale(Material material,int amount,long createdAt) { }
     private static final class ShopHolder implements InventoryHolder {
         private final String type; ShopHolder(String type){this.type=type;}
         @Override public Inventory getInventory(){return null;}
