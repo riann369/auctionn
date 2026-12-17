@@ -1,5 +1,5 @@
 name: EconomySMP
-version: 1.0.0
+version: 1.0.1
 main: ru.riann369.economysmp.EconomySMP
 api-version: '1.21'
 author: riann369
@@ -22,9 +22,17 @@ commands:
   money:
     description: EconomySMP administration and help
     usage: /money help
+  esmp:
+    aliases: [economysmp, emoney]
+    description: Conflict-free EconomySMP administration command
+    usage: /esmp give <player> <amount>
   shop:
     description: Open a resource vendor
     usage: /shop <farmer|fisherman|miner|hunter|all>
+  npcshop:
+    aliases: [shopnpc]
+    description: NPC-friendly resource vendor command
+    usage: /npcshop <farmer|fisherman|miner|hunter|all>
 permissions:
   economysmp.admin:
     default: op
