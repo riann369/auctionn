@@ -270,7 +270,7 @@ public final class EconomySMP extends JavaPlugin implements Listener {
         if(section==null){msg(p,"Неизвестный магазин.");return;}
         int size=Math.max(9,Math.min(54,shops.getInt("gui.size",54)));size=(size+8)/9*9;
         String rawTitle=section.getString("title","Магазин");
-        Inventory inv=Bukkit.createInventory(new ShopHolder(type),size,MM.deserialize(rawTitle));
+        ShopHolder holder=new ShopHolder(type); Inventory inv=Bukkit.createInventory(holder,size,MM.deserialize(rawTitle)); holder.setInventory(inv);
         Material filler=Material.matchMaterial(shops.getString("gui.filler","BLACK_STAINED_GLASS_PANE"));
         if(filler!=null)for(int i=0;i<size;i++)inv.setItem(i,new ItemStack(filler));
         ConfigurationSection items=section.getConfigurationSection("items");if(items==null)return;
@@ -355,7 +355,8 @@ public final class EconomySMP extends JavaPlugin implements Listener {
     }
     private record PendingSale(Material material,int amount,long createdAt) { }
     private static final class ShopHolder implements InventoryHolder {
-        private final String type; ShopHolder(String type){this.type=type;}
-        @Override public Inventory getInventory(){return null;}
+        private final String type; private Inventory inventory; ShopHolder(String type){this.type=type;}
+        void setInventory(Inventory inventory){this.inventory=inventory;}
+        @Override public Inventory getInventory(){return inventory;}
     }
 }
