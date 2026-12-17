@@ -104,6 +104,11 @@ for src in clans_java.rglob("*.java"):
         text = text.replace("import org.bukkit.plugin.java.JavaPlugin;", "import ru.riann369.smp.UnifiedSMPPlugin;")
         text = text.replace("private final JavaPlugin plugin;", "private final UnifiedSMPPlugin plugin;")
         text = text.replace("ClansExpansion(JavaPlugin plugin,", "ClansExpansion(UnifiedSMPPlugin plugin,")
+    if src.name == "ClanCommand.java":
+        text = text.replace("EconomySMPEconomy", "AcAuctionEconomy")
+    if "JavaPlugin" in text:
+        text = text.replace("import org.bukkit.plugin.java.JavaPlugin;", "import ru.clans.ClansPlugin;")
+        text = text.replace("JavaPlugin", "ClansPlugin")
     rel = src.relative_to(clans_java)
     write(str(rel).replace("\\", "/"), text)
 
