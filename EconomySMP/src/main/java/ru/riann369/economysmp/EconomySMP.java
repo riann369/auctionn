@@ -114,6 +114,57 @@ public final class EconomySMP extends JavaPlugin implements Listener {
     public boolean withdrawCash(OfflinePlayer p, double amount, String note) { ensureAccount(p); return amount > 0 && change(p.getUniqueId(), "cash", -amount, "CASH_DEBIT", note); }
     public boolean depositBank(OfflinePlayer p, double amount, String note) { ensureAccount(p); return amount > 0 && change(p.getUniqueId(), "bank", amount, "BANK_CREDIT", note); }
     public boolean withdrawBank(OfflinePlayer p, double amount, String note) { ensureAccount(p); return amount > 0 && change(p.getUniqueId(), "bank", -amount, "BANK_DEBIT", note); }
+
+    private synchronized boolean moveFunds(OfflinePlayer player, String from, String to, double amount, double fee, String note) {
+        if ((!from.equals("cash") && !from.equals("bank")) || (!to.equals("cash") && !to.equals("bank")) || from.equals(to)
+                || !Double.isFinite(amount) || !Double.isFinite(fee) || amount <= 0 || fee < 0 || fee >= amount) return false;
+        ensureAccount(player);
+        try {
+            db.setAutoCommit(false);
+            double source;
+            try (PreparedStatement q = db.prepareStatement("SELECT " + from + " FROM accounts WHERE uuid=?")) {
+                q.setString(1, player.getUniqueId().toString());
+                try (ResultSet rs = q.executeQuery()) { if (!rs.next()) { db.rollback(); return false; } source = rs.getDouble(1); }
+            }
+            if (source + 0.0000001 < amount) { db.rollback(); return false; }
+            double target = balanceInsideTransaction(player.getUniqueId(), to);
+            try (PreparedStatement u = db.prepareStatement("UPDATE accounts SET " + from + "=?, " + to + "=? WHERE uuid=?")) {
+                u.setDouble(1, source - amount); u.setDouble(2, target + amount - fee); u.setString(3, player.getUniqueId().toString()); u.executeUpdate();
+            }
+            logInsideTransaction(player.getUniqueId(), from.equals("cash") ? "CASH_TO_BANK" : "BANK_TO_CASH", -amount, source - amount, note);
+            logInsideTransaction(player.getUniqueId(), to.equals("cash") ? "CASH_FROM_BANK" : "BANK_FROM_CASH", amount - fee, target + amount - fee, note);
+            db.commit(); return true;
+        } catch (SQLException ex) { try { db.rollback(); } catch (SQLException ignored) {} getLogger().warning("Account transfer failed: " + ex.getMessage()); return false; }
+        finally { try { db.setAutoCommit(true); } catch (SQLException ignored) {} }
+    }
+    private double balanceInsideTransaction(UUID id, String column) throws SQLException {
+        try (PreparedStatement q = db.prepareStatement("SELECT " + column + " FROM accounts WHERE uuid=?")) {
+            q.setString(1,id.toString()); try(ResultSet rs=q.executeQuery()){return rs.next()?rs.getDouble(1):0;}
+        }
+    }
+    private void logInsideTransaction(UUID id, String type, double amount, double after, String note) throws SQLException {
+        try (PreparedStatement t=db.prepareStatement("INSERT INTO transactions(uuid,type,amount,balance_after,note,created_at) VALUES(?,?,?,?,?,?)")) {
+            t.setString(1,id.toString());t.setString(2,type);t.setDouble(3,amount);t.setDouble(4,after);t.setString(5,note);t.setLong(6,System.currentTimeMillis());t.executeUpdate();
+        }
+    }
+    private synchronized boolean transferCash(Player from, Player to, double amount, double fee) {
+        if (!Double.isFinite(amount) || !Double.isFinite(fee) || amount <= 0 || fee < 0 || fee >= amount) return false;
+        ensureAccount(from); ensureAccount(to);
+        try {
+            db.setAutoCommit(false);
+            double source=balanceInsideTransaction(from.getUniqueId(),"cash");
+            double target=balanceInsideTransaction(to.getUniqueId(),"cash");
+            if(source+0.0000001<amount){db.rollback();return false;}
+            try(PreparedStatement u=db.prepareStatement("UPDATE accounts SET cash=? WHERE uuid=?")){
+                u.setDouble(1,source-amount);u.setString(2,from.getUniqueId().toString());u.executeUpdate();
+                u.setDouble(1,target+amount-fee);u.setString(2,to.getUniqueId().toString());u.executeUpdate();
+            }
+            logInsideTransaction(from.getUniqueId(),"PAY_SENT",-amount,source-amount,"To "+to.getName());
+            logInsideTransaction(to.getUniqueId(),"PAY_RECEIVED",amount-fee,target+amount-fee,"From "+from.getName());
+            db.commit();return true;
+        } catch(SQLException ex){try{db.rollback();}catch(SQLException ignored){}getLogger().warning("Payment failed: "+ex.getMessage());return false;}
+        finally{try{db.setAutoCommit(true);}catch(SQLException ignored){}}
+    }
     private String money(double n) { return String.format(Locale.US, "%,.2f", n).replaceAll("\\.00$", ""); }
     private String symbol() { return getConfig().getString("settings.currency-symbol", "⛃"); }
     private void msg(CommandSender s, String m) { s.sendMessage(MM.deserialize("<gradient:#66e6a3:#79c9ff>[EconomySMP]</gradient> <gray>" + m + "</gray>")); }
@@ -139,7 +190,7 @@ public final class EconomySMP extends JavaPlugin implements Listener {
             if (!dep && !a[0].equalsIgnoreCase("withdraw")) { msg(p, "Доступно: deposit, withdraw."); return true; }
             double tax = getConfig().getDouble(dep ? "settings.bank-deposit-tax-percent" : "settings.bank-withdraw-tax-percent", 0);
             tax = Math.max(0, Math.min(100, tax)); double fee = n * tax / 100.0;
-            boolean ok = dep ? withdrawCash(p, n, "Bank deposit") && depositBank(p, n-fee, "Bank deposit") : withdrawBank(p, n, "Bank withdrawal") && depositCash(p, n-fee, "Bank withdrawal");
+            boolean ok = dep ? moveFunds(p, "cash", "bank", n, fee, "Bank deposit") : moveFunds(p, "bank", "cash", n, fee, "Bank withdrawal");
             if (ok) msg(p, (dep ? "Внесено в банк: <aqua>" : "Снято из банка: <gold>") + money(n-fee) + " " + symbol() + "</gold> <gray>(комиссия " + money(fee) + ")"); else msg(p, "Недостаточно средств.");
             return true;
         }
@@ -153,7 +204,7 @@ public final class EconomySMP extends JavaPlugin implements Listener {
             if (now - payCooldown.getOrDefault(p.getUniqueId(), 0L) < cd) { msg(p, "Подожди перед следующим переводом."); return true; }
             double fee = n * Math.max(0, Math.min(100, getConfig().getDouble("settings.pay-tax-percent", 0))) / 100;
             if (getCash(p) < n) { msg(p, "Недостаточно наличных."); return true; }
-            if (withdrawCash(p, n, "Payment to " + target.getName()) && depositCash(target, n-fee, "Payment from " + p.getName())) {
+            if (transferCash(p, target, n, fee)) {
                 payCooldown.put(p.getUniqueId(), now); msg(p, "Переведено <gold>" + money(n-fee) + " " + symbol() + "</gold> игроку " + target.getName() + ".");
                 msg(target, "Получено <gold>" + money(n-fee) + " " + symbol() + "</gold> от " + p.getName() + ".");
             } else msg(p, "Перевод не выполнен. Обратись к администратору.");
