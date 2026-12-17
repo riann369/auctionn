@@ -19,7 +19,7 @@ public final class VaultEconomy extends AbstractEconomy {
     @Override public String currencyNamePlural() { return plugin.getConfig().getString("settings.currency-name", "монет"); }
     @Override public String currencyNameSingular() { return plugin.getConfig().getString("settings.currency-name", "монета"); }
     @Override public boolean hasAccount(OfflinePlayer player) { return true; }
-    @Override public boolean hasAccount(String playerName) { return plugin.getServer().getOfflinePlayer(playerName).hasPlayedBefore(); }
+    @Override public boolean hasAccount(String playerName) { return getBalance(playerName) >= 0; }
     @Override public boolean hasAccount(OfflinePlayer player, String worldName) { return hasAccount(player); }
     @Override public boolean hasAccount(String playerName, String worldName) { return hasAccount(playerName); }
     @Override public double getBalance(OfflinePlayer player) { return plugin.getCash(player); }
@@ -53,9 +53,9 @@ public final class VaultEconomy extends AbstractEconomy {
     @Override public EconomyResponse isBankOwner(String name, String playerName) { return unsupported(); }
     @Override public EconomyResponse isBankMember(String name, String playerName) { return unsupported(); }
     @Override public List<String> getBanks() { return List.of(); }
-    @Override public boolean createPlayerAccount(OfflinePlayer player) { return true; }
-    @Override public boolean createPlayerAccount(String playerName) { return true; }
-    @Override public boolean createPlayerAccount(OfflinePlayer player, String worldName) { return true; }
-    @Override public boolean createPlayerAccount(String playerName, String worldName) { return true; }
+    @Override public boolean createPlayerAccount(OfflinePlayer player) { plugin.getCash(player); return true; }
+    @Override public boolean createPlayerAccount(String playerName) { plugin.getCash(plugin.getServer().getOfflinePlayer(playerName)); return true; }
+    @Override public boolean createPlayerAccount(OfflinePlayer player, String worldName) { return createPlayerAccount(player); }
+    @Override public boolean createPlayerAccount(String playerName, String worldName) { return createPlayerAccount(playerName); }
     private EconomyResponse unsupported() { return new EconomyResponse(0, 0, EconomyResponse.ResponseType.NOT_IMPLEMENTED, "Bank accounts are separate EconomySMP accounts"); }
 }
