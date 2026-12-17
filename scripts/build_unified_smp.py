@@ -610,4 +610,5 @@ pom = """<?xml version="1.0" encoding="UTF-8"?>
 </project>
 """
 (OUT / "pom.xml").write_text(pom, encoding="utf-8")
+(OUT / ".gitignore").write_text("target/\n", encoding="utf-8")
 print("Assembled unified SMP project", sum(1 for _ in JAVA.rglob("*.java")), "Java sources")
