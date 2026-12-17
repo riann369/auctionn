@@ -43,7 +43,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git pull --rebase origin unified-smp
-          git add SMP/pom.xml SMP/src
+          rm -rf SMP/target
+          git add -A SMP/target
+          git add SMP/.gitignore SMP/pom.xml SMP/src
           if git diff --cached --quiet; then
             echo "Generated source tree unchanged"
           else
