@@ -36,3 +36,5 @@ This branch is a safe migration workspace. The three original projects remain un
 
 
 The inspection workflow extracts plugin.yml and config.yml directly from the JAR archive, then prints decompiled currency and auction classes for review.
+
+The AcAuction inspection has confirmed a standalone money wallet in ac_balances, a /money command, a configurable starting-money grant and daily reward, and a 5% auction commission. Before unifying, these money flows and the existing wallet data must be reconciled with EconomySMP.
