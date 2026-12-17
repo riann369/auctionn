@@ -30,5 +30,13 @@ jobs:
           sed -n '1,320p' /tmp/acauction-src/dev/acauction/currency/CurrencyManager.java
           echo '===== MoneyCommand.java ====='
           sed -n '1,260p' /tmp/acauction-src/dev/acauction/command/MoneyCommand.java
-          echo '===== economy references in AuctionService ====='
-          grep -n -i -E 'currency|money|balance|deposit|withdraw|vault|economy|price|fee|commission' /tmp/acauction-src/dev/acauction/auction/AuctionService.java | head -160 || true
+          echo '===== AuctionService listing and purchase implementation ====='
+          sed -n '135,310p' /tmp/acauction-src/dev/acauction/auction/AuctionService.java
+          echo '===== AuctionPlugin lifecycle ====='
+          sed -n '1,280p' /tmp/acauction-src/dev/acauction/AuctionPlugin.java
+          echo '===== Database schema and persistence ====='
+          sed -n '1,300p' /tmp/acauction-src/dev/acauction/storage/Database.java
+          echo '===== BountyManager currency calls ====='
+          grep -n -i -E 'currency|money|balance|deposit|withdraw|bounty' /tmp/acauction-src/dev/acauction/bounty/BountyManager.java | head -180 || true
+          echo '===== economy references in all application classes ====='
+          grep -R -n -i -E 'currencies\(\)|CurrencyManager|ac_balances|daily-reward|starting-money|withdraw\(|deposit\(' /tmp/acauction-src/dev/acauction --include='*.java' | head -220 || true
