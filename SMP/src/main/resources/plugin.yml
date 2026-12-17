@@ -4,7 +4,7 @@ main: ru.riann369.smp.UnifiedSMPPlugin
 api-version: '1.21'
 author: riann369
 description: Unified SMP economy, auction, clans, bounty and shops
-softdepend: [Vault, PlaceholderAPI, Citizens, WorldGuard]
+softdepend: [Essentials, Vault, PlaceholderAPI, Citizens, WorldGuard]
 commands:
   balance:
     aliases: [bal]
