@@ -224,7 +224,6 @@ public final class EconomySMP extends JavaPlugin implements Listener {
         for(String key:items.getKeys(false)) {
             Material mat=Material.matchMaterial(key);double price=items.getDouble(key,-1);
             if(mat==null||!mat.isItem()||price<=0)continue;
-            while(slot<size && inv.getItem(slot)!=null && filler!=null && inv.getItem(slot).getType()==filler)slot++;
             if(slot>=size)break;
             ItemStack item=new ItemStack(mat);ItemMeta meta=item.getItemMeta();
             String itemName=mat.name().toLowerCase(Locale.ROOT).replace('_',' ');
