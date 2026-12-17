@@ -73,7 +73,8 @@ write("ru/riann369/smp/EconomySMPAPI.java", api)
 
 vault = (eco / "VaultEconomy.java").read_text(encoding="utf-8")
 vault = vault.replace("package ru.riann369.economysmp;", "package ru.riann369.smp;")
-vault = re.sub(r"\\bEconomySMP\\b", "UnifiedSMPPlugin", vault)
+vault = re.sub(r"\bEconomySMP\b", "UnifiedSMPPlugin", vault)
+vault = vault.replace('return "UnifiedSMPPlugin";', 'return "EconomySMP";')
 write("ru/riann369/smp/VaultEconomy.java", vault)
 
 # Copy EconomySMP defaults.
