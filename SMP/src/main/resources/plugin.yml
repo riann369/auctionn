@@ -1,0 +1,68 @@
+name: SMP
+version: 1.0.0
+main: ru.riann369.smp.UnifiedSMPPlugin
+api-version: '1.21'
+author: riann369
+description: Unified SMP economy, auction, clans, bounty and shops
+softdepend: [Essentials, Vault, PlaceholderAPI, Citizens, WorldGuard]
+commands:
+  balance:
+    aliases: [bal]
+    description: Show cash and bank balance
+  bank:
+    description: Bank account operations
+  pay:
+    description: Send cash to another player
+  paytoggle:
+    description: Toggle incoming payments
+  baltop:
+    description: Richest players leaderboard
+  money:
+    description: Unified economy administration
+  esmp:
+    aliases: [economysmp, emoney]
+    description: Economy administration
+  shop:
+    description: Open resource vendor
+  npcshop:
+    aliases: [shopnpc]
+    description: NPC resource vendor
+  ac:
+    aliases: [auction, ah]
+    description: Auction menu
+  bounty:
+    aliases: [bouty]
+    description: Player bounty system
+  smpspawnset:
+    description: Set SMP respawn point
+  clan:
+    aliases: [clans]
+    description: Clan commands
+  clanadmin:
+    description: Clan administration
+    permission: clans.admin
+permissions:
+  economysmp.admin:
+    default: op
+  economysmp.shop:
+    default: true
+  economysmp.bypass.world:
+    default: op
+  ac.use:
+    default: true
+  ac.sell:
+    default: true
+  ac.search:
+    default: true
+  ac.view.player:
+    default: true
+  ac.admin:
+    default: op
+  ac.limit.unlimited:
+    default: op
+  bounty.admin:
+    default: op
+  ac.smp.spawn.set:
+    default: op
+  clans.admin:
+    default: op

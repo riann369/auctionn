@@ -13,6 +13,7 @@ public final class EconomySMPAPI {
     public static double bank(OfflinePlayer player) { EconomySMP api=get(); if(api==null) throw new IllegalStateException("EconomySMP is not enabled"); return api.getBank(player); }
     public static boolean deposit(OfflinePlayer player,double amount,String reason) { EconomySMP api=get(); return api!=null && api.depositCash(player,amount,reason); }
     public static boolean withdraw(OfflinePlayer player,double amount,String reason) { EconomySMP api=get(); return api!=null && api.withdrawCash(player,amount,reason); }
+    public static boolean depositCashOnce(OfflinePlayer player,double amount,String reason,String externalId) { EconomySMP api=get(); return api!=null && api.depositCashOnce(player,amount,reason,externalId); }
     public static boolean depositBank(OfflinePlayer player,double amount,String reason) { EconomySMP api=get(); return api!=null && api.depositBank(player,amount,reason); }
     public static boolean withdrawBank(OfflinePlayer player,double amount,String reason) { EconomySMP api=get(); return api!=null && api.withdrawBank(player,amount,reason); }
 }

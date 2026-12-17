@@ -1,0 +1,46 @@
+name: Inspect AcAuction bytecode
+on:
+  push:
+    branches: [unified-plugin]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Download CFR decompiler
+        run: curl -fsSL https://repo1.maven.org/maven2/org/benf/cfr/0.152/cfr-0.152.jar -o /tmp/cfr.jar
+      - name: Decompile AcAuction
+        run: |
+          mkdir -p /tmp/acauction-src
+          java -jar /tmp/cfr.jar 'acauction-1.1.1 (1).jar' --outputdir /tmp/acauction-src --silent true
+      - name: Print plugin metadata and economy implementation
+        run: |
+          echo '===== plugin.yml ====='
+          unzip -p 'acauction-1.1.1 (1).jar' plugin.yml
+          echo '===== config.yml ====='
+          unzip -p 'acauction-1.1.1 (1).jar' config.yml
+          echo '===== CurrencyManager.java ====='
+          sed -n '1,320p' /tmp/acauction-src/dev/acauction/currency/CurrencyManager.java
+          echo '===== MoneyCommand.java ====='
+          sed -n '1,260p' /tmp/acauction-src/dev/acauction/command/MoneyCommand.java
+          echo '===== AuctionService listing and purchase implementation ====='
+          sed -n '135,310p' /tmp/acauction-src/dev/acauction/auction/AuctionService.java
+          echo '===== AuctionPlugin lifecycle ====='
+          sed -n '1,280p' /tmp/acauction-src/dev/acauction/AuctionPlugin.java
+          echo '===== Database schema and persistence ====='
+          sed -n '1,300p' /tmp/acauction-src/dev/acauction/storage/Database.java
+          echo '===== JoinListener ====='
+          sed -n '1,260p' /tmp/acauction-src/dev/acauction/gui/JoinListener.java
+          echo '===== BountyManager ====='
+          sed -n '1,240p' /tmp/acauction-src/dev/acauction/bounty/BountyManager.java
+          echo '===== initial balance loader ====='
+          sed -n '145,190p' /tmp/acauction-src/dev/acauction/AuctionPlugin.java
+          echo '===== economy references in all application classes ====='
+          grep -R -n -i -E 'currencies\(\)|CurrencyManager|ac_balances|daily-reward|starting-money|withdraw\(|deposit\(' /tmp/acauction-src/dev/acauction --include='*.java' | head -220 || true

@@ -1,0 +1,39 @@
+clan:
+  creation-cost: 10000
+  max-members: 20
+  max-name-length: 16
+  economy: economysmp # Единственный денежный провайдер: EconomySMP
+
+messages:
+  prefix: "<gradient:#00E5FF:#9B5CFF><bold>CLANS</bold></gradient> <dark_gray>»</dark_gray> "
+  chat-format: "<gradient:#00E5FF:#9B5CFF>[{clan}]</gradient> <gray>[{rank}]</gray> <white>{player}: {message}"
+
+pvp:
+  rewards-enabled: false # Не включать, если награды за PvP выдаёт EconomySMP
+  reward-min: 100
+  reward-max: 300
+  war-reward-min: 200
+  war-reward-max: 600
+  anti-farm-cooldown-seconds: 600
+
+territory:
+  enabled: true
+  max-chunk-area: 256
+  max-expansions: 5
+  expansion-cost: 5000
+  expansion-blocks: 16
+
+telegram:
+  enabled: false
+  # Укажи новый токен локально в plugins/Clans/config.yml. Не публикуй его.
+  bot-token: ""
+  alert-on-entry: true
+  alert-on-block-break: true
+  alert-on-pvp: true
+  alert-on-explosion: true
+
+world-restriction:
+  enabled: true
+  # Имя мира SMP (Environment: NORMAL). Команды /clan работают только здесь.
+  allowed-worlds:
+    - SMP
