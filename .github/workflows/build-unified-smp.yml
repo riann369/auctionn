@@ -18,6 +18,15 @@ jobs:
         with:
           ref: unified-smp
           persist-credentials: true
+      - name: Remove previously committed Maven output
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-files --error-unmatch SMP/target >/dev/null 2>&1; then
+            git rm -r SMP/target
+            git commit -m "Remove generated Maven output from source tree"
+            git push origin unified-smp
+          fi
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -42,9 +51,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git pull --rebase origin unified-smp
-          rm -rf SMP/target
-          git add -A SMP/target
           git add SMP/.gitignore SMP/pom.xml SMP/src
           if git diff --cached --quiet; then
             echo "Generated source tree unchanged"
