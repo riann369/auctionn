@@ -16,6 +16,7 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -315,8 +316,8 @@ public final class EconomySMP extends JavaPlugin implements Listener {
         p.getInventory().setStorageContents(contents);
     }
 
-    @EventHandler public void onBlockBreak(BlockBreakEvent e) {
-        Player p=e.getPlayer();if(e.isCancelled()||!allowedWorld(p))return;Block b=e.getBlock();Material m=b.getType();
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) public void onBlockBreak(BlockBreakEvent e) {
+        Player p=e.getPlayer();if(!allowedWorld(p))return;Block b=e.getBlock();Material m=b.getType();
         if(getConfig().getBoolean("anti-abuse.mining.enabled",true)&&getConfig().contains("anti-abuse.mining.rewards."+m.name())) rewardBlock(p,b,"anti-abuse.mining.rewards."+m.name());
         if(getConfig().getBoolean("anti-abuse.farming.enabled",true)&&b.getBlockData() instanceof Ageable age&&age.getAge()==age.getMaximumAge()) {
             String crop=m.name();String path="anti-abuse.farming.rewards."+crop;
