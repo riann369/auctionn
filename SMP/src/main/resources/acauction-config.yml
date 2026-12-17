@@ -1,0 +1,17 @@
+settings:
+  currency-symbol: "⛃"
+  starting-money: 1000
+auction:
+  expire-check-seconds: 30
+  default-limit: 5
+  allow-creative: false
+  duration-hours: 48
+  blocked-materials: []
+currencies:
+  money:
+    enabled: true
+    min-price: 1
+    max-price: 1000000000
+    commission-percent: 5
+messages:
+  prefix: "<gradient:#36D1DC:#5B86E5>Аукцион</gradient> <dark_gray>»</dark_gray> "
