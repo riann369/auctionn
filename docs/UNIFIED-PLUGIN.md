@@ -33,3 +33,6 @@ The final server installation should have one plugin entry (final name to be sel
 
 ## Current status
 This branch is a safe migration workspace. The three original projects remain untouched. The AcAuction bytecode inspection workflow is being used to determine whether its currency implementation can be safely ported; no claim is made yet that the auction is integrated or that balances have been migrated.
+
+
+The inspection workflow extracts plugin.yml and config.yml directly from the JAR archive, then prints decompiled currency and auction classes for review.
