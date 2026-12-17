@@ -50,13 +50,6 @@ jobs:
             git commit -m "Assemble single-JAR unified SMP plugin"
             git push origin unified-smp
           fi
-      - name: Upload single SMP JAR
-        uses: actions/upload-artifact@v4
-        with:
-          name: SMP-1.0.0
-          path: SMP/target/smp-1.0.0.jar
-          if-no-files-found: error
-          retention-days: 14
 
 # Rebuild after Clans facade adapter updates.
 
