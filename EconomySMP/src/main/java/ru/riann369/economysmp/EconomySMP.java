@@ -175,6 +175,7 @@ public final class EconomySMP extends JavaPlugin implements Listener {
         return getConfig().getStringList("settings.allowed-worlds").contains(p.getWorld().getName());
     }
     private double amount(String raw) { try { double d = Double.parseDouble(raw.replace(",", ".")); return Double.isFinite(d) && d > 0 ? d : -1; } catch (Exception e) { return -1; } }
+    private double nonNegativeAmount(String raw) { try { double d=Double.parseDouble(raw.replace(",", ".")); return Double.isFinite(d)&&d>=0?d:-1; } catch(Exception e){return -1;} }
 
     @Override public boolean onCommand(CommandSender sender, Command command, String label, String[] a) {
         String cmd = command.getName().toLowerCase(Locale.ROOT);
@@ -254,7 +255,7 @@ public final class EconomySMP extends JavaPlugin implements Listener {
         boolean bank=a.length==4 && a[0].equalsIgnoreCase("bank");
         int off=bank?1:0;
         if(a.length==3+off) {
-            String action=a[off].toLowerCase(Locale.ROOT);OfflinePlayer t=Bukkit.getOfflinePlayer(a[off+1]);double n=amount(a[off+2]);if(n<0){msg(s,"Некорректная сумма.");return true;}ensureAccount(t);
+            String action=a[off].toLowerCase(Locale.ROOT);OfflinePlayer t=Bukkit.getOfflinePlayer(a[off+1]);double n=nonNegativeAmount(a[off+2]);if(n<0){msg(s,"Некорректная сумма.");return true;}ensureAccount(t);
             String acc=bank?"bank":"cash";double old=balance(t.getUniqueId(),acc);double delta=switch(action){case "give"->n;case "take"->-n;case "set"->n-old;default->Double.NaN;};
             if(!Double.isFinite(delta)){msg(s,"Использование: /money [bank] give|take|set <игрок> <сумма>");return true;}
             if(change(t.getUniqueId(),acc,delta,"ADMIN_"+action.toUpperCase(Locale.ROOT),s.getName()))msg(s,"Готово. Новый баланс: "+money(balance(t.getUniqueId(),acc)));else msg(s,"Операция отклонена.");return true;
