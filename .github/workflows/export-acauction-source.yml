@@ -1,0 +1,40 @@
+name: Export AcAuction decompiled sources
+on:
+  workflow_dispatch:
+  push:
+    branches: [unified-plugin]
+    paths:
+      - '.github/workflows/export-acauction-source.yml'
+permissions:
+  contents: write
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: unified-plugin
+          persist-credentials: true
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Decompile AcAuction application classes
+        run: |
+          curl -fsSL https://repo1.maven.org/maven2/org/benf/cfr/0.152/cfr-0.152.jar -o /tmp/cfr.jar
+          mkdir -p /tmp/acauction-src
+          java -jar /tmp/cfr.jar 'acauction-1.1.1 (1).jar' --outputdir /tmp/acauction-src --silent true
+          mkdir -p migration/acauction-src
+          cp -R /tmp/acauction-src/dev/acauction migration/acauction-src/
+          find migration/acauction-src -type f -name '*.java' | wc -l
+      - name: Commit decompiled source snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add migration/acauction-src
+          if git diff --cached --quiet; then
+            echo "No decompiled source changes"
+          else
+            git commit -m "Add decompiled AcAuction source for unified migration"
+            git push origin unified-plugin
+          fi
