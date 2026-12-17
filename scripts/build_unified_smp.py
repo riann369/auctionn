@@ -106,6 +106,9 @@ for src in clans_java.rglob("*.java"):
         text = text.replace("ClansExpansion(JavaPlugin plugin,", "ClansExpansion(UnifiedSMPPlugin plugin,")
     if src.name == "ClanCommand.java":
         text = text.replace("EconomySMPEconomy", "AcAuctionEconomy")
+        text = text.replace("Bukkit.getScheduler().runTaskLater(plugin,", "Bukkit.getScheduler().runTaskLater(plugin.host(),")
+    if src.name == "ClanChatListener.java":
+        text = text.replace("Bukkit.getScheduler().runTask(plugin,", "Bukkit.getScheduler().runTask(plugin.host(),")
     if "JavaPlugin" in text:
         text = text.replace("import org.bukkit.plugin.java.JavaPlugin;", "import ru.clans.ClansPlugin;")
         text = text.replace("JavaPlugin", "ClansPlugin")
@@ -157,6 +160,8 @@ public final class ClansPlugin {
     }
     public FileConfiguration getConfig() { if (config == null) saveDefaultConfig(); return config; }
     public File getDataFolder() { return dataFolder; }
+    public UnifiedSMPPlugin host() { return host; }
+    public void reloadConfig() { config = YamlConfiguration.loadConfiguration(new File(dataFolder, "config.yml")); }
     public Logger getLogger() { return host.getLogger(); }
     public Server getServer() { return host.getServer(); }
     public PluginCommand getCommand(String name) { return host.getCommand(name); }
@@ -225,6 +230,42 @@ for src in auction_root.rglob("*.java"):
     text = src.read_text(encoding="utf-8")
     rel = src.relative_to(auction_root)
     write("dev/acauction/" + str(rel).replace("\\", "/"), text)
+
+# CFR emits several raw generic types and Object casts; restore intended Java types.
+def patch_java(rel, replacements):
+    p = JAVA / rel
+    if not p.exists(): return
+    t = p.read_text(encoding="utf-8")
+    for old, new in replacements:
+        if old not in t: print("WARN: patch anchor missing", rel, old[:80])
+        t = t.replace(old, new)
+    p.write_text(t, encoding="utf-8")
+
+patch_java("dev/acauction/auction/AuctionService.java", [
+    ("List raw = this.plugin.database().submit(c -> {", "List<RawListing> raw = this.plugin.database().<List<RawListing>>submit(c -> {"),
+    ("HashMap leftover = online.getInventory().addItem(new ItemStack[]{item.clone()});", "Map<Integer, ItemStack> leftover = online.getInventory().addItem(new ItemStack[]{item.clone()});"),
+    ("return this.plugin.database().submit(c -> {\n            HashSet<Long> claimed", "return this.plugin.database().<Set<Long>>submit(c -> {\n            HashSet<Long> claimed"),
+    ("Iterator i$ = ids.iterator();", "Iterator<Long> i$ = ids.iterator();"),
+    ("long id = (Long)i$.next();", "long id = i$.next();"),
+])
+patch_java("dev/acauction/bounty/BountyManager.java", [
+    ("List rows = this.plugin.database().submit(c -> {", "List<Bounty> rows = this.plugin.database().<List<Bounty>>submit(c -> {"),
+    ("rows.forEach(b -> this.cache.put(b.target(), (Bounty)b));", "rows.forEach(b -> this.cache.put(b.target(), b));"),
+    (".deserialize((Object)(", ".deserialize("),
+    ('victim.getName() + "!")));', 'victim.getName() + "!"));'),
+])
+patch_java("dev/acauction/command/AcCommand.java", [
+    ("Player target = Bukkit.getPlayerExact((String)args[3]);", "OfflinePlayer target = Bukkit.getPlayerExact((String)args[3]);"),
+])
+patch_java("dev/acauction/command/BountyCommand.java", [
+    (".deserialize((Object)", ".deserialize("),
+])
+patch_java("dev/acauction/gui/Gui.java", [
+    ("ArrayList<Object> lore = meta.lore() == null ? new ArrayList<Object>() : new ArrayList(meta.lore());", "ArrayList<Component> lore = meta.lore() == null ? new ArrayList<>() : new ArrayList<>(meta.lore());"),
+])
+patch_java("dev/acauction/text/TextFormatter.java", [
+    ("MM.deserialize((Object)(s == null ? \"\" : s))", "MM.deserialize(s == null ? \"\" : s)"),
+])
 
 currency = r'''package dev.acauction.currency;
 import dev.acauction.AuctionPlugin;
@@ -338,6 +379,10 @@ public final class AuctionPlugin {
         config = YamlConfiguration.loadConfiguration(file);
     }
     public void reloadConfig() { config = YamlConfiguration.loadConfiguration(new File(dataFolder, "config.yml")); }
+    public void saveConfig() {
+        try { getConfig().save(new File(dataFolder, "config.yml")); }
+        catch (IOException e) { getLogger().warning("Cannot save AcAuction config: " + e.getMessage()); }
+    }
 
     public void onEnable() {
         PluginCommand bountyCommand, smpSpawnCommand;
