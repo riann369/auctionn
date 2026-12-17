@@ -62,6 +62,11 @@ public final class EconomySMP extends JavaPlugin implements Listener {
         } catch (Exception e) { getLogger().severe("SQLite startup failed: " + e.getMessage()); getServer().getPluginManager().disablePlugin(this); return; }
         for (Player p : Bukkit.getOnlinePlayers()) ensureAccount(p);
         getServer().getPluginManager().registerEvents(this, this);
+        if (getServer().getPluginManager().getPlugin("Vault") != null) {
+            getServer().getServicesManager().register(net.milkbowl.vault.economy.Economy.class,
+                    new VaultEconomy(this), this, org.bukkit.plugin.ServicePriority.Highest);
+            getLogger().info("Vault bridge registered (cash account only; bank remains separate).");
+        }
         getLogger().info("EconomySMP enabled. SQLite is the source of truth.");
     }
 
@@ -253,7 +258,7 @@ public final class EconomySMP extends JavaPlugin implements Listener {
 
     @EventHandler public void onBlockBreak(BlockBreakEvent e) {
         Player p=e.getPlayer();if(e.isCancelled()||!allowedWorld(p))return;Block b=e.getBlock();Material m=b.getType();
-        if(getConfig().getBoolean("anti-abuse.mining.enabled",true)&&getConfig().isConfigurationSection("anti-abuse.mining.rewards."+m.name())) rewardBlock(p,b,"anti-abuse.mining.rewards."+m.name());
+        if(getConfig().getBoolean("anti-abuse.mining.enabled",true)&&getConfig().contains("anti-abuse.mining.rewards."+m.name())) rewardBlock(p,b,"anti-abuse.mining.rewards."+m.name());
         if(getConfig().getBoolean("anti-abuse.farming.enabled",true)&&b.getBlockData() instanceof Ageable age&&age.getAge()==age.getMaximumAge()) {
             String crop=m.name();String path="anti-abuse.farming.rewards."+crop;
             if(getConfig().contains(path)) rewardBlock(p,b,path);
