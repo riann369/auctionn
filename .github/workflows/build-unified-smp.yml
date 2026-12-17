@@ -1,0 +1,56 @@
+name: Build unified SMP plugin
+on:
+  push:
+    branches: [unified-smp]
+    paths:
+      - '.github/workflows/build-unified-smp.yml'
+      - 'scripts/build_unified_smp.py'
+      - 'EconomySMP/**'
+      - 'migration/acauction-src/**'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: unified-smp
+          persist-credentials: true
+      - uses: actions/checkout@v4
+        with:
+          repository: riann369/Clans
+          ref: main
+          path: Clans-src
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Assemble one-plugin source tree
+        run: python3 scripts/build_unified_smp.py
+      - name: Compile and package single SMP JAR
+        run: mvn -B -f SMP/pom.xml clean package
+      - name: Verify the single plugin descriptor
+        run: |
+          unzip -p SMP/target/smp-1.0.0.jar plugin.yml
+          jar tf SMP/target/smp-1.0.0.jar | grep -E 'UnifiedSMPPlugin.class|dev/acauction/AuctionPlugin.class|ru/clans/ClansPlugin.class|EconomySMPAPI.class'
+      - name: Commit assembled source tree
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add SMP
+          if git diff --cached --quiet; then
+            echo "Generated source tree unchanged"
+          else
+            git commit -m "Assemble single-JAR unified SMP plugin"
+            git push origin unified-smp
+          fi
+      - name: Upload single SMP JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: SMP-1.0.0
+          path: SMP/target/smp-1.0.0.jar
+          if-no-files-found: error
+          retention-days: 14
