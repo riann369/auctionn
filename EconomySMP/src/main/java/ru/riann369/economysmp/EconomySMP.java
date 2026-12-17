@@ -40,7 +40,7 @@ public final class EconomySMP extends JavaPlugin implements Listener {
     private org.bukkit.configuration.file.FileConfiguration shops;
     private final Map<UUID, Long> payCooldown = new ConcurrentHashMap<>();
     private final Map<String, Long> blockRewardCooldown = new ConcurrentHashMap<>();
-    private final Map<UUID, Long> killCooldown = new ConcurrentHashMap<>();
+    private final Map<String, Long> killCooldown = new ConcurrentHashMap<>();
     private final Map<UUID, UUID> lastKnown = new ConcurrentHashMap<>();
     private final Map<UUID, PendingSale> pendingSales = new ConcurrentHashMap<>();
     private final Map<UUID, String> playerNames = new ConcurrentHashMap<>();
@@ -339,9 +339,13 @@ public final class EconomySMP extends JavaPlugin implements Listener {
         Player killer=e.getEntity().getKiller();if(killer==null||!allowedWorld(killer))return;Entity victim=e.getEntity();
         if(victim instanceof Player dead) {
             if(!getConfig().getBoolean("anti-abuse.pvp.enabled",true)||dead.equals(killer))return;
+            if(getConfig().getBoolean("anti-abuse.pvp.same-ip-check",false)
+                    && killer.getAddress()!=null && dead.getAddress()!=null
+                    && killer.getAddress().getAddress().equals(dead.getAddress().getAddress()))return;
             long now=System.currentTimeMillis(),cd=getConfig().getLong("anti-abuse.pvp.cooldown-seconds",1800)*1000;
-            if(getConfig().getBoolean("anti-abuse.enabled",true)&&now-killCooldown.getOrDefault(killer.getUniqueId(),0L)<cd)return;
-            killCooldown.put(killer.getUniqueId(),now);double reward=getConfig().getDouble("anti-abuse.pvp.reward",25);
+            String pair=killer.getUniqueId()+":"+dead.getUniqueId();
+            if(getConfig().getBoolean("anti-abuse.enabled",true)&&now-killCooldown.getOrDefault(pair,0L)<cd)return;
+            killCooldown.put(pair,now);double reward=getConfig().getDouble("anti-abuse.pvp.reward",25);
             if(reward>0){depositCash(killer,reward,"PvP kill reward");msg(killer,"Награда за PvP: <gold>"+money(reward)+" "+symbol()+"</gold>.");}
             return;
         }
