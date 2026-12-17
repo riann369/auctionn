@@ -246,7 +246,7 @@ public final class EconomySMP extends JavaPlugin implements Listener {
             if(!(s instanceof Player p)){msg(s,"История доступна игроку.");return true;}
             try(PreparedStatement q=db.prepareStatement("SELECT type,amount,note,created_at FROM transactions WHERE uuid=? ORDER BY id DESC LIMIT ?")) {
                 q.setString(1,p.getUniqueId().toString());q.setInt(2,Math.max(1,getConfig().getInt("settings.history-size",10)));
-                try(ResultSet r=q.executeQuery()){msg(p,"<gold>Последние операции:</gold>");while(r.next())msg(p,"<gray>"+new java.text.SimpleDateFormat("dd.MM HH:mm").format(new Date(r.getLong(4)))+" "+r.getString(1)+" "+money(r.getDouble(2))+" — "+(r.getString(3)==null?"":r.getString(3)));}}
+                try(ResultSet r=q.executeQuery()){msg(p,"<gold>Последние операции:</gold>");while(r.next())msg(p,"<gray>"+new java.text.SimpleDateFormat("dd.MM HH:mm").format(new java.util.Date(r.getLong(4)))+" "+r.getString(1)+" "+money(r.getDouble(2))+" — "+(r.getString(3)==null?"":r.getString(3)));}}
             catch(SQLException e){msg(s,"История недоступна.");}return true;
         }
         if(a.length==2 && a[0].equalsIgnoreCase("info") && admin(s)) { OfflinePlayer t=Bukkit.getOfflinePlayer(a[1]);ensureAccount(t);msg(s,t.getName()+": наличные "+money(getCash(t))+", банк "+money(getBank(t)));return true; }
