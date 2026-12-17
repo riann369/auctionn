@@ -19,8 +19,9 @@ The shop command can be run as the player: `/shop farmer`, `/shop fisherman`, `/
 - `/bank`, `/bank deposit <amount>`, `/bank withdraw <amount>`
 - `/pay <player> <amount>`, `/paytoggle`, `/baltop`
 - `/money help`, `/money history`, `/money info <player>`
-- Admin: `/money give|take|set <player> <amount>`, `/money bank give|take|set <player> <amount>`, `/money reset <player>`, `/money reload`
+- Admin: `/money give|take|set <player> <amount>` or conflict-free `/esmp give|take|set <player> <amount>`, `/esmp bank give|take|set <player> <amount>`, `/esmp reset <player>`, `/esmp reload`
 - `/shop <farmer|fisherman|miner|hunter|all>`
+- NPC-friendly: `/npcshop <farmer|fisherman|miner|hunter|all>`; for Citizens, add a player-executed NPC command such as `/npc command add -p npcshop farmer` while the intended NPC is selected.
 
 ## Integration notes
 Vault is a one-account interface, so it maps to cash. Bank funds remain separate. Existing Auction binary is present in the parent repository, but its source/API is not present there; no unsupported direct calls into its internal classes are made. To make Auction transactions use EconomySMP as their sole backend, its source or a documented public API is required. Do not delete the existing Auction jar.
