@@ -1,0 +1,49 @@
+name: Build AcAuction with EconomySMP wallet
+on:
+  push:
+    branches: [unified-plugin]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Build EconomySMP API provider
+        run: mvn -B -f EconomySMP/pom.xml clean package
+      - name: Compile AcAuction wallet bridge
+        run: mvn -B -f patches/acauction/pom.xml clean package
+      - name: Patch AcAuction JAR without touching the original
+        run: |
+          mkdir -p target/patch-resources
+          cp 'acauction-1.1.1 (1).jar' target/acauction-economysmp.jar
+          (cd patches/acauction/target/classes && zip -q -u ../../../../target/acauction-economysmp.jar dev/acauction/currency/CurrencyManager.class)
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          import subprocess
+          jar = 'acauction-1.1.1 (1).jar'
+          descriptor = subprocess.check_output(['unzip', '-p', jar, 'plugin.yml'], text=True)
+          descriptor = descriptor.replace('version: 1.1.1', 'version: 1.1.2-economysmp')
+          descriptor = descriptor.replace('softdepend: [PlaceholderAPI]', 'depend: [EconomySMP]\nsoftdepend: [PlaceholderAPI]')
+          descriptor = re.sub(r'(?m)^  money:\n(?:^    .*\n){2}', '', descriptor)
+          Path('target/patch-resources/plugin.yml').write_text(descriptor, encoding='utf-8')
+          PY
+          (cd target/patch-resources && zip -q -u ../acauction-economysmp.jar plugin.yml)
+          echo '===== Patched plugin descriptor ====='
+          unzip -p target/acauction-economysmp.jar plugin.yml
+          echo '===== Patched currency adapter references ====='
+          javap -classpath 'target/acauction-economysmp.jar:EconomySMP/target/economysmp-1.0.1.jar' -c dev.acauction.currency.CurrencyManager | grep -E 'EconomySMPAPI|depositCashOnce|withdraw|cash'
+      - name: Upload integrated auction JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: acauction-1.1.2-economysmp
+          path: target/acauction-economysmp.jar
+          if-no-files-found: error
+          retention-days: 14

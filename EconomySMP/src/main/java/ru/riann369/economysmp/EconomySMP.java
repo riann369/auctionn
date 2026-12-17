@@ -60,6 +60,7 @@ public final class EconomySMP extends JavaPlugin implements Listener {
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS accounts(uuid TEXT PRIMARY KEY, name TEXT NOT NULL, cash REAL NOT NULL DEFAULT 0, bank REAL NOT NULL DEFAULT 0, pay_enabled INTEGER NOT NULL DEFAULT 1)");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS transactions(id INTEGER PRIMARY KEY AUTOINCREMENT, uuid TEXT NOT NULL, type TEXT NOT NULL, amount REAL NOT NULL, balance_after REAL NOT NULL, note TEXT, created_at INTEGER NOT NULL)");
                 s.executeUpdate("CREATE INDEX IF NOT EXISTS idx_transactions_uuid ON transactions(uuid, id DESC)");
+                s.executeUpdate("CREATE TABLE IF NOT EXISTS external_operations(external_id TEXT PRIMARY KEY, created_at INTEGER NOT NULL)");
             }
         } catch (Exception e) { getLogger().severe("SQLite startup failed: " + e.getMessage()); getServer().getPluginManager().disablePlugin(this); return; }
         for (Player p : Bukkit.getOnlinePlayers()) ensureAccount(p);
@@ -112,8 +113,64 @@ public final class EconomySMP extends JavaPlugin implements Listener {
         } catch (SQLException e) { try { db.rollback(); } catch (SQLException ignored) {} getLogger().warning("Transaction failed: " + e.getMessage()); return false; }
         finally { try { db.setAutoCommit(true); } catch (SQLException ignored) {} }
     }
-    public boolean depositCash(OfflinePlayer p, double amount, String note) { ensureAccount(p); return amount > 0 && change(p.getUniqueId(), "cash", amount, "CASH_CREDIT", note); }
-    public boolean withdrawCash(OfflinePlayer p, double amount, String note) { ensureAccount(p); return amount > 0 && change(p.getUniqueId(), "cash", -amount, "CASH_DEBIT", note); }
+    public boolean depositCash(OfflinePlayer p, double amount, String note) { ensureAccount(p); return amount > 0 && Double.isFinite(amount) && change(p.getUniqueId(), "cash", amount, "CASH_CREDIT", note); }
+    public boolean withdrawCash(OfflinePlayer p, double amount, String note) { ensureAccount(p); return amount > 0 && Double.isFinite(amount) && change(p.getUniqueId(), "cash", -amount, "CASH_DEBIT", note); }
+
+    /**
+     * Idempotent external credit used when importing balances from a legacy plugin.
+     * The external operation marker, account update and ledger entry commit atomically.
+     */
+    public synchronized boolean depositCashOnce(OfflinePlayer p, double amount, String note, String externalId) {
+        if (p == null || externalId == null || externalId.isBlank() || !Double.isFinite(amount) || amount <= 0) return false;
+        ensureAccount(p);
+        UUID id = p.getUniqueId();
+        try {
+            db.setAutoCommit(false);
+            try (PreparedStatement q = db.prepareStatement("SELECT 1 FROM external_operations WHERE external_id=?")) {
+                q.setString(1, externalId);
+                try (ResultSet rs = q.executeQuery()) {
+                    if (rs.next()) { db.rollback(); return true; }
+                }
+            }
+            try (PreparedStatement marker = db.prepareStatement("INSERT INTO external_operations(external_id,created_at) VALUES(?,?)")) {
+                marker.setString(1, externalId);
+                marker.setLong(2, System.currentTimeMillis());
+                marker.executeUpdate();
+            }
+            double before;
+            try (PreparedStatement q = db.prepareStatement("SELECT cash FROM accounts WHERE uuid=?")) {
+                q.setString(1, id.toString());
+                try (ResultSet rs = q.executeQuery()) {
+                    if (!rs.next()) { db.rollback(); return false; }
+                    before = rs.getDouble(1);
+                }
+            }
+            double after = before + amount;
+            if (!Double.isFinite(after)) { db.rollback(); return false; }
+            try (PreparedStatement u = db.prepareStatement("UPDATE accounts SET cash=? WHERE uuid=?")) {
+                u.setDouble(1, after);
+                u.setString(2, id.toString());
+                u.executeUpdate();
+            }
+            try (PreparedStatement t = db.prepareStatement("INSERT INTO transactions(uuid,type,amount,balance_after,note,created_at) VALUES(?,?,?,?,?,?)")) {
+                t.setString(1, id.toString());
+                t.setString(2, "LEGACY_IMPORT");
+                t.setDouble(3, amount);
+                t.setDouble(4, after);
+                t.setString(5, note);
+                t.setLong(6, System.currentTimeMillis());
+                t.executeUpdate();
+            }
+            db.commit();
+            return true;
+        } catch (SQLException e) {
+            try { db.rollback(); } catch (SQLException ignored) {}
+            getLogger().warning("Idempotent external credit failed: " + e.getMessage());
+            return false;
+        } finally {
+            try { db.setAutoCommit(true); } catch (SQLException ignored) {}
+        }
+    }
     public boolean depositBank(OfflinePlayer p, double amount, String note) { ensureAccount(p); return amount > 0 && change(p.getUniqueId(), "bank", amount, "BANK_CREDIT", note); }
     public boolean withdrawBank(OfflinePlayer p, double amount, String note) { ensureAccount(p); return amount > 0 && change(p.getUniqueId(), "bank", -amount, "BANK_DEBIT", note); }
 
