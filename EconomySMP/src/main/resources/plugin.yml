@@ -1,0 +1,34 @@
+name: EconomySMP
+version: 1.0.0
+main: ru.riann369.economysmp.EconomySMP
+api-version: '1.21'
+author: riann369
+description: Central SQLite economy, bank, rewards and resource vendor GUIs.
+softdepend: [Vault, PlaceholderAPI, Citizens, WorldGuard]
+commands:
+  balance:
+    aliases: [bal]
+    description: Show your cash and bank balance
+  bank:
+    description: Bank account operations
+    usage: /bank [deposit|withdraw] <amount>
+  pay:
+    description: Send cash to another player
+    usage: /pay <player> <amount>
+  paytoggle:
+    description: Toggle incoming payments
+  baltop:
+    description: Richest players leaderboard
+  money:
+    description: EconomySMP administration and help
+    usage: /money help
+  shop:
+    description: Open a resource vendor
+    usage: /shop <farmer|fisherman|miner|hunter|all>
+permissions:
+  economysmp.admin:
+    default: op
+  economysmp.shop:
+    default: true
+  economysmp.bypass.world:
+    default: op
