@@ -18,11 +18,6 @@ jobs:
         with:
           ref: unified-smp
           persist-credentials: true
-      - uses: actions/checkout@v4
-        with:
-          repository: riann369/Clans
-          ref: main
-          path: Clans-src
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
