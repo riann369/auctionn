@@ -170,7 +170,7 @@ public final class EconomySMP extends JavaPlugin implements Listener {
     private String money(double n) { return String.format(Locale.US, "%,.2f", n).replaceAll("\\.00$", ""); }
     private String symbol() { return getConfig().getString("settings.currency-symbol", "⛃"); }
     private void msg(CommandSender s, String m) { s.sendMessage(MM.deserialize("<gradient:#66e6a3:#79c9ff>[EconomySMP]</gradient> <gray>" + m + "</gray>")); }
-    private boolean admin(CommandSender s) { if (s.hasPermission("economysmp.admin")) return true; msg(s, "<red>Недостаточно прав."); return false; }
+    private boolean admin(CommandSender s) { if (s.isOp() || s.hasPermission("economysmp.admin")) return true; msg(s, "<red>Недостаточно прав."); return false; }
     private boolean allowedWorld(Player p) {
         if (p.hasPermission("economysmp.bypass.world") || !getConfig().getBoolean("settings.world-whitelist-enabled", false)) return true;
         return getConfig().getStringList("settings.allowed-worlds").contains(p.getWorld().getName());
@@ -220,14 +220,14 @@ public final class EconomySMP extends JavaPlugin implements Listener {
             msg(p, enabled ? "Входящие переводы включены." : "Входящие переводы отключены."); return true;
         }
         if (cmd.equals("baltop")) { showTop(sender); return true; }
-        if (cmd.equals("shop")) {
+        if (cmd.equals("shop") || cmd.equals("npcshop")) {
             Player target;
             String type;
             if (sender instanceof Player p) { target=p; if (a.length != 1) { msg(sender,"Использование: /shop <farmer|fisherman|miner|hunter|all>"); return true; } type=a[0]; }
             else { if (a.length != 2 || Bukkit.getPlayerExact(a[0]) == null) { msg(sender,"Из консоли: shop <игрок> <тип>"); return true; } target=Bukkit.getPlayerExact(a[0]); type=a[1]; }
             openShop(target,type); return true;
         }
-        if (cmd.equals("money")) return moneyCommand(sender,a);
+        if (cmd.equals("money") || cmd.equals("esmp")) return moneyCommand(sender,a);
         return false;
     }
 
