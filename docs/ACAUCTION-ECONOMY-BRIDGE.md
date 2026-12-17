@@ -24,3 +24,5 @@ This branch contains a compatibility build for AcAuction 1.1.1.
 - Clans already calls the EconomySMP API, but remains a separate JAR in this stage.
 - A true single plugin requires moving the source modules under one Paper JavaPlugin lifecycle and consolidating plugin.yml, commands, configs, listeners and data folders. Do not simply shade the existing plugin JARs together.
 - Existing AcAuction wallet amounts are added to current EconomySMP cash once. They are not copied over repeatedly on restart.
+
+The patched JAR retains its original module-info.class; the build updates only the wallet adapter class and plugin.yml resources.
