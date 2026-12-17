@@ -36,7 +36,11 @@ jobs:
           sed -n '1,280p' /tmp/acauction-src/dev/acauction/AuctionPlugin.java
           echo '===== Database schema and persistence ====='
           sed -n '1,300p' /tmp/acauction-src/dev/acauction/storage/Database.java
-          echo '===== BountyManager currency calls ====='
-          grep -n -i -E 'currency|money|balance|deposit|withdraw|bounty' /tmp/acauction-src/dev/acauction/bounty/BountyManager.java | head -180 || true
+          echo '===== JoinListener ====='
+          sed -n '1,260p' /tmp/acauction-src/dev/acauction/gui/JoinListener.java
+          echo '===== BountyManager ====='
+          sed -n '1,240p' /tmp/acauction-src/dev/acauction/bounty/BountyManager.java
+          echo '===== initial balance loader ====='
+          sed -n '145,190p' /tmp/acauction-src/dev/acauction/AuctionPlugin.java
           echo '===== economy references in all application classes ====='
           grep -R -n -i -E 'currencies\(\)|CurrencyManager|ac_balances|daily-reward|starting-money|withdraw\(|deposit\(' /tmp/acauction-src/dev/acauction --include='*.java' | head -220 || true
