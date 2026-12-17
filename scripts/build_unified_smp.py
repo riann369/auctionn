@@ -499,7 +499,7 @@ main: ru.riann369.smp.UnifiedSMPPlugin
 api-version: '1.21'
 author: riann369
 description: Unified SMP economy, auction, clans, bounty and shops
-softdepend: [Vault, PlaceholderAPI, Citizens, WorldGuard]
+softdepend: [Essentials, Vault, PlaceholderAPI, Citizens, WorldGuard]
 commands:
   balance:
     aliases: [bal]
@@ -611,4 +611,27 @@ pom = """<?xml version="1.0" encoding="UTF-8"?>
 """
 (OUT / "pom.xml").write_text(pom, encoding="utf-8")
 (OUT / ".gitignore").write_text("target/\n", encoding="utf-8")
+(OUT / "README.md").write_text("""# SMP — единый Paper-плагин
+
+В одном JAR объединены:
+- EconomySMP: cash, bank, переводы, Vault, награды, магазины и SQLite ledger;
+- AcAuction: аукцион, хранилище лотов, bounty и SMP spawn;
+- Clans: кланы, территория, войны, чат, хранилище и Telegram.
+
+## Установка на тестовый сервер
+1. Останови сервер.
+2. Убери старые JAR EconomySMP, Clans и AcAuction из папки plugins. Их папки данных не удаляй.
+3. Положи только SMP-1.0.0.jar в plugins.
+4. Оставь Vault и PlaceholderAPI, если используешь их. EssentialsX можно оставить для homes/warps/kits.
+5. В plugins/Essentials/config.yml добавь в существующий disabled-commands список: balance, bal, pay, baltop, balancetop, money, sell, eco, economy.
+6. Запусти сервер. SMP перенесёт economy.db/config.yml/shops.yml в plugins/SMP, продолжит использовать plugins/Clans/clans.db и plugins/AcAuction/auction.db, а старые AcAuction MONEY-балансы импортирует в общий кошелёк однократно.
+
+## Команды
+Экономика: /balance, /bank, /pay, /paytoggle, /baltop, /money, /esmp, /shop, /npcshop.
+Аукцион: /ac, /auction, /ah, /bounty, /smpspawnset.
+Кланы: /clan, /clans, /clanadmin.
+
+Не запускай старые JAR одновременно с SMP: это вызовет повторную регистрацию команд и событий.
+Это тестовая сборка; перед постоянным использованием проверь запуск Paper, Vault provider, баланс, покупку/продажу лота, bounty и операции кланового банка.
+""", encoding="utf-8")
 print("Assembled unified SMP project", sum(1 for _ in JAVA.rglob("*.java")), "Java sources")
