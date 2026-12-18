@@ -1,0 +1,13 @@
+server-id: lobby-1
+compass:
+  enabled: true
+  slot: 5
+  restore: true
+  name: '&bВыбор режима'
+  lore:
+    - '&7Нажмите ПКМ, чтобы открыть меню'
+menu:
+  default: modes
+  title: '&8Выбор режима'
+  size: 27
+  silence-open-close-sounds: true
