@@ -1,0 +1,19 @@
+menus:
+  modes:
+    title: '&8Выбор режима'
+    size: 27
+    items:
+      11:
+        material: PLAYER_HEAD
+        texture: ''
+        name: '&aВыживание'
+        lore:
+          - '&7Нажмите, чтобы подключиться'
+        action: 'server:survival'
+      15:
+        material: PLAYER_HEAD
+        texture: ''
+        name: '&bАнархия'
+        lore:
+          - '&7Нажмите, чтобы подключиться'
+        action: 'server:anarchy'

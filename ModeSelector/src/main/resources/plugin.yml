@@ -1,0 +1,17 @@
+name: ModeSelector
+version: 2.1.0
+main: ru.modeselector.ModeSelectorPlugin
+api-version: '1.21'
+author: riann369
+commands:
+  ms:
+    description: ModeSelector administration
+    usage: /ms <help|reload|open|give>
+    permission: modeselector.admin
+permissions:
+  modeselector.admin:
+    description: ModeSelector administration
+    default: op
+  modeselector.bypass:
+    description: Do not receive the selector compass
+    default: false
